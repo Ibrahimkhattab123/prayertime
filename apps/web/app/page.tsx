@@ -280,6 +280,16 @@ export default function Home() {
   const [offline, setOffline] = useState(false);
   const [offlineReady, setOfflineReady] = useState(false);
   const [mode, setMode] = useState('daily');
+  const menuRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    function closeOutside(event: PointerEvent) {
+      const menu = menuRef.current;
+      if (menu?.open && event.target instanceof Node && !menu.contains(event.target))
+        menu.open = false;
+    }
+    document.addEventListener('pointerdown', closeOutside);
+    return () => document.removeEventListener('pointerdown', closeOutside);
+  }, []);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [neighborDays, setNeighborDays] = useState<{
     source: Day;
@@ -698,9 +708,9 @@ export default function Home() {
                   ? 'Ready offline'
                   : 'On-device calculation'}
             </span>
-          <details className="app-menu"
+          <details className="app-menu" ref={menuRef}
             onBlur={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+              if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
             }}
             onKeyDown={(event) => {
               if (event.key === 'Escape') {
@@ -716,7 +726,13 @@ export default function Home() {
                 onClick={(event) => {
                   const menu = event.currentTarget.closest('details');
                   if (menu) { menu.open = false; menu.querySelector('summary')?.focus(); }
-                  setSettingsOpen((open) => !open);
+                  setSettingsOpen(!settingsOpen);
+                  if (settingsOpen) return;
+                  requestAnimationFrame(() => {
+                    const panel = document.getElementById('prayer-settings');
+                    panel?.focus({ preventScroll: true });
+                    panel?.scrollIntoView({ block: 'start' });
+                  });
                 }}>
                 <Settings2 size={18} /> Settings
               </button>
@@ -746,6 +762,7 @@ export default function Home() {
           <form
             className="settings"
             id="prayer-settings"
+            tabIndex={-1}
             hidden={!settingsOpen}
             onSubmit={(e) => {
               e.preventDefault();
