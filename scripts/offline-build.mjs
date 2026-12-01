@@ -56,7 +56,7 @@ event.waitUntil((async()=>{
 })());
 });
 self.addEventListener('fetch',event=>{const url=new URL(event.request.url);if(event.request.method!=='GET'||url.origin!==self.location.origin)return;
-if(event.request.mode==='navigate'){event.respondWith((async()=>{const cached=await (await caches.open(CACHE)).match('/');return cached??fetch(event.request);})());return;}
+if(event.request.mode==='navigate'){event.respondWith((async()=>{const path=url.pathname.replace(/\\/$/,'');const page=ASSETS.includes(path+'.html')?path+'.html':ASSETS.includes(path+'/index.html')?path+'/index.html':'/';const cached=await (await caches.open(CACHE)).match(page);return cached??fetch(event.request);})());return;}
 if(ASSETS.includes(url.pathname)){event.respondWith((async()=>{const cache=await caches.open(CACHE);return await cache.match(url.pathname)??fetch(event.request);})());}
 });\n`;
 await writeFile(resolve(root, "sw.js"), source);
