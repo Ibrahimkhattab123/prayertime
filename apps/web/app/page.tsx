@@ -689,8 +689,7 @@ export default function Home() {
             <span>PrayerTime</span>
           </a>
           <div className="header-meta">
-            <LanguagePicker />
-            <ThemePicker />
+
             <span className="local-status">
               <span className="status-dot" />
               {offline
@@ -699,6 +698,32 @@ export default function Home() {
                   ? 'Ready offline'
                   : 'On-device calculation'}
             </span>
+          <details className="app-menu"
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector('summary')?.focus();
+              }
+            }}>
+            <summary className="settings-toggle menu-trigger"
+              aria-label={language === 'ar' ? 'القائمة' : 'Menu'}>☰</summary>
+            <nav className="menu-panel">
+              <button type="button" className="settings-toggle" aria-controls="prayer-settings"
+                aria-expanded={settingsOpen}
+                onClick={(event) => {
+                  const menu = event.currentTarget.closest('details');
+                  if (menu) { menu.open = false; menu.querySelector('summary')?.focus(); }
+                  setSettingsOpen((open) => !open);
+                }}>
+                <Settings2 size={18} /> Settings
+              </button>
+              <a className="settings-toggle" href="https://iqdi-fardak.ibrahimkhattab456.workers.dev/" lang="ar">اقض فرضك</a>
+            <div className="menu-preferences"><LanguagePicker /><ThemePicker /></div>
+            </nav>
+          </details>
           </div>
         </header>
         <PwaControls
@@ -714,31 +739,7 @@ export default function Home() {
             <h1>A day, in prayer.</h1>
             <p>Follow the sun through the five daily prayers.</p>
           </div>
-          <details style={{ position: 'relative', alignSelf: 'center', zIndex: 5 }}
-            onBlur={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') {
-                event.currentTarget.open = false;
-                event.currentTarget.querySelector('summary')?.focus();
-              }
-            }}>
-            <summary className="settings-toggle" style={{ listStyle: 'none', cursor: 'pointer', fontSize: 24 }}
-              aria-label={language === 'ar' ? 'القائمة' : 'Menu'}>☰</summary>
-            <nav style={{ position: 'absolute', insetInlineEnd: 0, top: '100%', minWidth: '10rem', display: 'grid', gap: 4, padding: 8, borderRadius: 12, background: 'Canvas', color: 'CanvasText', boxShadow: '0 4px 18px #0003' }}>
-              <button type="button" className="settings-toggle" aria-controls="prayer-settings"
-                aria-expanded={settingsOpen}
-                onClick={(event) => {
-                  const menu = event.currentTarget.closest('details');
-                  if (menu) { menu.open = false; menu.querySelector('summary')?.focus(); }
-                  setSettingsOpen((open) => !open);
-                }}>
-                <Settings2 size={18} /> Settings
-              </button>
-              <a className="settings-toggle" href="https://iqdi-fardak.ibrahimkhattab456.workers.dev/" lang="ar">اقض فرضك</a>
-            </nav>
-          </details>
+
         </section>
         {day && <PrayerReminders request={day.request} />}
         <div className={`workspace ${settingsOpen ? 'has-settings' : ''}`}>

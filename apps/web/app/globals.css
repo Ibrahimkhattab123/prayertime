@@ -1580,3 +1580,31 @@ html[dir='rtl'] .date-navigation svg { transform: scaleX(-1); }
 .reminder-settings select { border: 1px solid var(--border); border-radius: 8px; padding: 7px; background: var(--background); }
 .reminder-settings audio { width: min(100%, 320px); }
 .reminder-settings a { color: var(--link); text-decoration: underline; }
+
+.app-menu { position: relative; flex: none; z-index: 20; }
+.app-menu .menu-trigger {
+  width: 44px; height: 44px; padding: 0; font: 22px/1 sans-serif;
+  list-style: none; cursor: pointer;
+}
+.menu-trigger::-webkit-details-marker { display: none; }
+.menu-panel {
+  position: absolute; inset-inline-end: 0; top: calc(100% + 6px);
+  width: min(16rem, calc(100vw - 32px)); display: grid; padding: 6px;
+  background: var(--card); color: var(--foreground); border: 1px solid var(--border);
+  border-radius: 14px; box-shadow: 0 8px 24px rgb(0 0 0 / .18);
+}
+.menu-panel .settings-toggle {
+  justify-content: start; padding-inline: 12px; min-height: 44px;
+  border: 0; background: transparent; text-decoration: none; font-size: 1rem;
+}
+.menu-panel .settings-toggle:hover { background: var(--highlight); }
+.menu-preferences { border-top: 1px solid var(--border); padding: 6px 10px; }
+.prayer-app .menu-preferences .theme-picker {
+  display: flex; justify-content: space-between; align-items: center; margin: 0; min-height: 44px;
+}
+.prayer-app .menu-preferences .theme-picker > span { display: inline; }
+.prayer-app .menu-preferences select { max-width: 9rem; font-size: .9rem; }
+@media (max-width: 600px) {
+  .prayer-app > header { display: flex; flex-flow: row nowrap; justify-content: space-between; align-items: center; }
+  .prayer-app .header-meta { width: auto; margin: 0; }
+}
