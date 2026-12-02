@@ -20,18 +20,18 @@ for (const f of files) {
   hash.update(await readFile(f));
 }
 const version = hash.digest("hex").slice(0, 16);
-const urls = ["/", ...files.map((f) => "/" + relative(root, f))];
+// Pages serves HTML at extensionless routes. Cached redirect responses cannot
+// satisfy browser navigation requests whose redirect mode is manual.
+const urls = files.map(f => "/" + relative(root, f))
+  .filter(path => path !== "/404.html")
+  .map(path => path === "/index.html" ? "/" : path.replace(/\.html$/, ""));
 const source = `const CACHE='prayertime-${version}';
 const ASSETS=${JSON.stringify(urls)};
-self.addEventListener('install',event=>{event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(ASSETS);})());});
+self.addEventListener('install',event=>{event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(ASSETS.map(path=>new Request(new URL(path,self.location.origin),{cache:"reload",redirect:"error"})));})());});
 self.addEventListener('activate',event=>{event.waitUntil((async()=>{for(const key of await caches.keys()){if(key.startsWith('prayertime-')&&key!==CACHE)await caches.delete(key);}await self.clients.claim();for(const client of await self.clients.matchAll())client.postMessage({type:'OFFLINE_READY'});})());});
 self.addEventListener('message',event=>{
 if(event.data?.type==='CHECK_READY')event.source?.postMessage({type:'OFFLINE_READY'});
-if(event.data?.type==='ACTIVATE_UPDATE')event.waitUntil((async()=>{
-  const clients=await self.clients.matchAll({type:'window',includeUncontrolled:true});
-  if(clients.length>1){event.source?.postMessage({type:'UPDATE_BLOCKED'});return;}
-  await self.skipWaiting();
-})());
+if(event.data?.type==='ACTIVATE_UPDATE')event.waitUntil(self.skipWaiting());
 });
 self.addEventListener('push',event=>{
 let message;
@@ -56,7 +56,7 @@ event.waitUntil((async()=>{
 })());
 });
 self.addEventListener('fetch',event=>{const url=new URL(event.request.url);if(event.request.method!=='GET'||url.origin!==self.location.origin)return;
-if(event.request.mode==='navigate'){event.respondWith((async()=>{const path=url.pathname.replace(/\\/$/,'');const page=ASSETS.includes(path+'.html')?path+'.html':ASSETS.includes(path+'/index.html')?path+'/index.html':'/';const cached=await (await caches.open(CACHE)).match(page);return cached??fetch(event.request);})());return;}
+if(event.request.mode==='navigate'){event.respondWith((async()=>{const path=url.pathname.replace(/\\/$/,'');const cached=await (await caches.open(CACHE)).match(path||'/');return cached??fetch(event.request);})());return;}
 if(ASSETS.includes(url.pathname)){event.respondWith((async()=>{const cache=await caches.open(CACHE);return await cache.match(url.pathname)??fetch(event.request);})());}
 });\n`;
 await writeFile(resolve(root, "sw.js"), source);

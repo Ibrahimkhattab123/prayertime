@@ -12,7 +12,7 @@ let claimed = false;
 let windows = 1;
 let skipped = 0;
 const messages = [];
-const assetPath = (u) => resolve(root, u === "/" ? "index.html" : u.replace(/^\//, ""));
+const assetPath = (u) => resolve(root, u === "/" ? "index.html" : u === "/iqdi-fardak" ? "iqdi-fardak.html" : u.replace(/^\//, ""));
 const fetchAsset = async (u) => {
   if (!online) throw new Error("offline");
   const path = typeof u === "string" ? u : new URL(u.url).pathname;
@@ -24,7 +24,9 @@ const caches = {
     const items = stores.get(name);
     return {
       async addAll(urls) {
-        for (const u of urls) {
+        for (const req of urls) {
+          const u = new URL(req.url).pathname;
+          assert.equal(req.redirect, "error");
           await stat(assetPath(u));
           items.set(u, await fetchAsset(u));
         }
@@ -56,7 +58,7 @@ const self = {
   },
   addEventListener: (type, fn) => handlers.set(type, fn),
 };
-vm.runInNewContext(source, { self, caches, fetch: fetchAsset, URL, Response });
+vm.runInNewContext(source, { self, caches, fetch: fetchAsset, URL, Response, Request });
 async function lifecycle(name) {
   let pending;
   handlers.get(name)({ waitUntil: (p) => (pending = p) });
@@ -91,11 +93,10 @@ async function activateUpdate() {
 }
 windows = 2;
 await activateUpdate();
-assert.equal(skipped, 0);
-assert.equal(messages.at(-1).type, "UPDATE_BLOCKED");
+assert.equal(skipped, 1);
 windows = 1;
 await activateUpdate();
-assert.equal(skipped, 1);
+assert.equal(skipped, 2);
 online = false;
 async function request(path, mode = "same-origin") {
   let response;
@@ -105,6 +106,7 @@ async function request(path, mode = "same-origin") {
   });
   return await response;
 }
+assert.match(await (await request("/iqdi-fardak", "navigate")).text(), /إجمالي الصلوات/);
 assert.match(await (await request("/", "navigate")).text(), /PrayerTime/);
 assert.equal(
   (await (await request("/wasm/prayertime_bg.wasm")).arrayBuffer()).byteLength,

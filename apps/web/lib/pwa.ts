@@ -66,7 +66,7 @@ export function watchPwa(
       if (disposed) return;
       registration = reg;
       const notify = () => {
-        if (reg.waiting && sw.controller) callbacks.update(reg.waiting);
+        callbacks.update(sw.controller ? reg.waiting : null);
         reg.active?.postMessage({ type: 'CHECK_READY' });
       };
       const found = () => {
@@ -84,6 +84,7 @@ export function watchPwa(
       cleanups.push(() => reg.removeEventListener('updatefound', found));
       notify();
       found();
+      visible();
     })
     .catch(() => {
       if (!disposed) callbacks.error();
