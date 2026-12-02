@@ -106,7 +106,7 @@ async function request(path, mode = "same-origin") {
   });
   return await response;
 }
-assert.match(await (await request("/iqdi-fardak", "navigate")).text(), /إجمالي الصلوات/);
+assert.match(await (await request("/iqdi-fardak", "navigate")).text(), /Total prayers remaining/);
 assert.match(await (await request("/", "navigate")).text(), /PrayerTime/);
 assert.equal(
   (await (await request("/wasm/prayertime_bg.wasm")).arrayBuffer()).byteLength,

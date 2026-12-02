@@ -37,7 +37,9 @@ export function LanguageProvider({
     setLanguageState(getLanguage(saved ?? navigator.language.split('-')[0]));
   }, []);
   useEffect(() => {
-    document.title = translate('PrayerTime · Daily prayer timetable', language);
+    document.title = /^\/iqdi-fardak\/?$/.test(window.location.pathname)
+      ? translate('Missed prayers', language) + ' · PrayerTime'
+      : translate('PrayerTime · Daily prayer timetable', language);
     document.documentElement.lang = language;
     document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
   }, [language]);

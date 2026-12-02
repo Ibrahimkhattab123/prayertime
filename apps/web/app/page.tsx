@@ -736,7 +736,7 @@ export default function Home() {
                 }}>
                 <Settings2 size={18} /> Settings
               </button>
-              <a className="settings-toggle" href="/iqdi-fardak" lang="ar">اقض فرضك</a>
+              <a className="settings-toggle" href="/iqdi-fardak">Missed prayers</a>
             <div className="menu-preferences"><LanguagePicker /><ThemePicker /></div>
             </nav>
           </details>
