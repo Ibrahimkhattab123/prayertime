@@ -2,11 +2,10 @@
 
 import { useEffect, useState, type SubmitEvent } from 'react';
 import { Localized, useLanguage } from '@/components/language';
-import { FridayReview } from './friday-review';
+import { FridayBackup, prayers } from './friday-backup';
 import { translate, localeFor } from '@/lib/i18n';
 import styles from './tracker.module.css';
 
-const prayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 const units = ['Years', 'Months', 'Days'];
 const key = 'iqdi-fardak-v1';
 
@@ -65,8 +64,18 @@ export default function PrayerTracker() {
         setNotice('Enter a valid whole number.');
         return false;
       }
+      return saveCounts(next);
+    } catch {
+      setNotice('Could not save on this device.');
+      return false;
+    }
+  }
+
+  function saveCounts(next: number[]) {
+    try {
       localStorage.setItem(key, JSON.stringify(next));
       setCounts(next);
+      setReady(true);
       setNotice('Counts updated.');
       return true;
     } catch {
@@ -236,7 +245,7 @@ export default function PrayerTracker() {
         </div>
         <output>{notice}</output>
         <small>Your counts are saved in this browser on this device.</small>
-        {ready && <FridayReview counts={counts} />}
+        <FridayBackup counts={counts} ready={ready} restore={saveCounts} />
       </main>
     </Localized>
   );

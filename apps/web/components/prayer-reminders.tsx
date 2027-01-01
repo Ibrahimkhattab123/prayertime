@@ -233,7 +233,9 @@ export function PrayerReminders({ request }: { request: CalculationRequest }) {
         );
         setEnabled(false);
         const worker = await navigator.serviceWorker.getRegistration();
-        await (await worker?.pushManager.getSubscription())?.unsubscribe();
+        if (!localStorage.getItem('prayertime-backup-reminder-v1')) {
+          await (await worker?.pushManager.getSubscription())?.unsubscribe();
+        }
         setStatus('Prayer reminders turned off.');
         return;
       }

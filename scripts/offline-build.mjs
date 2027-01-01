@@ -36,16 +36,18 @@ if(event.data?.type==='ACTIVATE_UPDATE')event.waitUntil(self.skipWaiting());
 self.addEventListener('push',event=>{
 let message;
 try { message=event.data?.json(); } catch { return; }
-if(typeof message?.title!=='string'||typeof message.body!=='string'||!/^prayer-[0-9]+$/.test(message.tag))return;
+const backup=message?.tag==='friday-backup';
+if(typeof message?.title!=='string'||typeof message.body!=='string'||(!backup&&!/^prayer-[0-9]+$/.test(message.tag)))return;
 event.waitUntil(self.registration.showNotification(message.title,{
-  body:message.body,tag:message.tag,icon:'/icons/icon-192.png',data:{type:'PRAYER_REMINDER'}
+  body:message.body,tag:message.tag,icon:'/icons/icon-192.png',data:{type:backup?'FRIDAY_BACKUP':'PRAYER_REMINDER'}
 }));
 });
 self.addEventListener('notificationclick',event=>{
-if(event.notification.data?.type!=='PRAYER_REMINDER')return;
+const type=event.notification.data?.type;
+if(type!=='PRAYER_REMINDER'&&type!=='FRIDAY_BACKUP')return;
 event.notification.close();
 event.waitUntil((async()=>{
-  const url=new URL('/?adhan=1#prayer-reminders',self.location.origin).href;
+  const url=new URL(type==='FRIDAY_BACKUP'?'/iqdi-fardak#friday-backup':'/?adhan=1#prayer-reminders',self.location.origin).href;
   const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
   const client=windows.find(window=>new URL(window.url).origin===self.location.origin);
   if(client){

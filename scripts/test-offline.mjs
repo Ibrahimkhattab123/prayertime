@@ -144,3 +144,12 @@ await opening;
 assert.equal(closed, true);
 assert.equal(destination, "https://prayertime.test/?adhan=1#prayer-reminders");
 console.log("Prayer push contract: validated notification and Adhan deep link.");
+
+await notify({ title: "Back up your missed prayers", body: "Save your weekly report", tag: "friday-backup" });
+assert.equal(shown.options.tag, "friday-backup");
+handlers.get("notificationclick")({
+  notification: { data: shown.options.data, close() {} },
+  waitUntil: (p) => (opening = p),
+});
+await opening;
+assert.equal(destination, "https://prayertime.test/iqdi-fardak#friday-backup");

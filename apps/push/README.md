@@ -24,3 +24,7 @@ Only verified enrollments store the email, latest counts, language, zone and sub
 ## Updates
 
 Keep the same Pages origin, manifest ID, service-worker scope, Worker URL, VAPID keys and Durable Object bindings. Build every release with NEXT_PUBLIC_PRAYER_PUSH_URL. Existing local storage keys (including iqdi-fardak-v1 and prayertime-settings-v1) are independent of the offline asset cache. Updates reuse notification permission and attempt to renew a missing subscription. Browsers can require a tap for renewal. Clearing site data, reinstalling or changing browser profiles can remove local settings and counts.
+
+## Friday backup reminders
+
+The tracker offers a separate opt-in push every Friday at 09:00 in the time zone selected when enabling it. Disabling prayer-time notifications leaves Friday reminders active if enabled. The reminder opens the tracker backup panel. It stores a push subscription, time zone and language on the Worker. Reports are generated in the browser and can be shared manually or downloaded as a readable text file for later restore. The backup reminder uses the existing Web Push configuration and needs no mail service.

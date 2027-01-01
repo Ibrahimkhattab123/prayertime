@@ -55,8 +55,7 @@ const pushDomains = new Set([
   "push.apple.com",
 ]);
 const base64url = /^[A-Za-z0-9_-]+$/;
-export function parseRegistration(body) {
-  const sub = body?.subscription;
+export function parseSubscription(sub) {
   if (typeof sub?.endpoint !== "string" || sub.endpoint.length > 4096)
     throw new Error("Invalid push endpoint");
   const url = new URL(sub.endpoint);
@@ -84,15 +83,16 @@ export function parseRegistration(body) {
     !base64url.test(auth)
   )
     throw new Error("Invalid subscription keys");
+  return { endpoint: url.href, expirationTime: sub.expirationTime ?? null, keys: { p256dh, auth } };
+}
+
+export function parseRegistration(body) {
+  const subscription = parseSubscription(body?.subscription);
   const r = body.configuration;
   if (!r || typeof r.timezone !== "string" || r.timezone.length > 100)
     throw new Error("Invalid prayer settings");
   return {
-    subscription: {
-      endpoint: url.href,
-      expirationTime: sub.expirationTime ?? null,
-      keys: { p256dh, auth },
-    },
+    subscription,
     configuration: {
       timezone: r.timezone,
       location: r.location,
