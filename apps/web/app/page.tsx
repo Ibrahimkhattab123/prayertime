@@ -378,7 +378,14 @@ export default function Home() {
       try {
         const saved = localStorage.getItem(STORAGE);
         if (saved) {
-          r = JSON.parse(saved);
+          // Keep existing choices when an update introduces new request fields.
+          const previous = JSON.parse(saved);
+          r = {
+            ...defaults, ...previous,
+            profiles: { ...defaults.profiles, ...previous.profiles },
+            location: { ...defaults.location, ...previous.location },
+            adjustments_minutes: { ...defaults.adjustments_minutes, ...previous.adjustments_minutes },
+          };
           r.date = today(r.timezone);
         }
       } catch {

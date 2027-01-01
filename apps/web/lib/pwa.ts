@@ -66,7 +66,7 @@ export function watchPwa(
       if (disposed) return;
       registration = reg;
       const notify = () => {
-        callbacks.update(sw.controller ? reg.waiting : null);
+        if (sw.controller) callbacks.update(reg.waiting);
         reg.active?.postMessage({ type: 'CHECK_READY' });
       };
       const found = () => {

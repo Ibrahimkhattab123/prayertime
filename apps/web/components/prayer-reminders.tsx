@@ -165,19 +165,43 @@ export function PrayerReminders({ request }: { request: CalculationRequest }) {
   };
 
   useEffect(() => {
-    if (!api || !enabled || busy || synced.current === registration || !online)
+    if (
+      !api ||
+      !setup ||
+      !enabled ||
+      busy ||
+      synced.current === registration ||
+      !online
+    )
       return;
     const local = readPreference();
     if (!local?.enabled) return;
     const controller = new AbortController();
     const update = updates.current.then(async () => {
-      const worker = await navigator.serviceWorker.getRegistration();
-      const subscription = await worker?.pushManager.getSubscription();
+      const manager = setup.worker.pushManager;
+      const existing = await manager.getSubscription();
       if (controller.signal.aborted) return;
-      if (!subscription) {
+      if (!existing && Notification.permission !== 'granted') {
         setEnabled(false);
         return;
       }
+      // Some platforms require a fresh tap to renew an expired subscription.
+      const subscription =
+        existing ??
+        (await manager
+          .subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: setup.key,
+          })
+          .catch(() => {
+            if (!controller.signal.aborted) {
+              setEnabled(false);
+              setStatus('Tap Enable prayer reminders to renew notifications.');
+            }
+            return null;
+          }));
+      if (!subscription) return;
+      if (controller.signal.aborted || !readPreference()?.enabled) return;
       await saveRegistration(local.key, subscription);
     });
     updates.current = update.catch(() => {
@@ -187,7 +211,7 @@ export function PrayerReminders({ request }: { request: CalculationRequest }) {
         );
     });
     return () => controller.abort();
-  }, [enabled, busy, registration, online]);
+  }, [enabled, busy, registration, online, setup]);
 
   const toggle = async () => {
     if (!supported || !api || !online || busy) return;
@@ -225,7 +249,11 @@ export function PrayerReminders({ request }: { request: CalculationRequest }) {
         Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) =>
           byte.toString(16).padStart(2, '0'),
         ).join('');
-      localStorage.setItem(preference, JSON.stringify({ key, enabled: false }));
+      if (!local)
+        localStorage.setItem(
+          preference,
+          JSON.stringify({ key, enabled: false }),
+        );
       const push = await setup.worker.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: setup.key,

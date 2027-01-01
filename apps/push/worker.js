@@ -1,3 +1,5 @@
+export { FridayReviews } from "./review-worker.js";
+import { reviewRequest } from "./review.js";
 import { DurableObject } from "cloudflare:workers";
 import { buildPushPayload } from "@block65/webcrypto-web-push";
 import wasm from "../web/public/wasm/prayertime_bg.wasm";
@@ -152,6 +154,18 @@ export default {
       if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY || !env.VAPID_SUBJECT)
         return reply({ error: "Unavailable" }, 503);
       return reply({ publicKey: env.VAPID_PUBLIC_KEY });
+    }
+    if (pathname === "/review" && request.method === "POST") {
+      const {success} = await env.REVIEW_LIMIT.limit({key:request.headers.get("CF-Connecting-IP") ?? "unknown"});
+      if (!success) return reply({},429);
+      let data;
+      try { data = await readBody(request); } catch { return reply({},400); }
+      if (data?.action === "unsubscribe") {
+        const [id,token] = String(data.stop).split(".");
+        if (!/^[a-f0-9]{64}$/.test(id)) return reply({},400);
+        return reply({},await env.REVIEWS.getByName(id).change({action:"stop",id,token}));
+      }
+      return reply({},await reviewRequest(data,env));
     }
     const isTest = pathname === "/subscription/test" && request.method === "POST";
     if (!isTest && (pathname !== "/subscription" || !["PUT", "DELETE"].includes(request.method)))
