@@ -75,17 +75,32 @@ export default function PrayerTracker() {
     }
   }
 
-  function addDuration(event: SubmitEvent<HTMLFormElement>) {
+  function applyDuration(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
-    const [years, months, days] = units.map((unit) => Number(data.get(unit)));
+    const replace =
+      (event.nativeEvent.submitter as HTMLButtonElement | null)?.value ===
+      'replace';
+    const values = units.map((unit) => data.get(unit));
+    const [years, months, days] = values.map(Number);
     const duration = years * 365 + months * 30 + days;
-    if (!duration) {
-      setNotice('Enter a period greater than zero.');
+    if ((!replace && !duration) || !values.some(Boolean)) {
+      setNotice(
+        replace
+          ? 'Enter a period to overwrite the count.'
+          : 'Enter a period greater than zero.',
+      );
       return;
     }
-    if (!adjust(Number(data.get('prayer')), duration)) return;
+    if (
+      replace &&
+      !window.confirm(
+        translate('Overwrite the counts for the selected prayers?', language),
+      )
+    )
+      return;
+    if (!adjust(Number(data.get('prayer')), duration, replace)) return;
     form.querySelectorAll('input').forEach((input) => {
       input.value = '';
     });
@@ -143,6 +158,22 @@ export default function PrayerTracker() {
                 >
                   +
                 </button>
+                <button
+                  type="button"
+                  disabled={!ready || !counts[i]}
+                  aria-label={`Reset ${name} to zero`}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        translate(`Reset ${name} to zero?`, language),
+                      )
+                    ) {
+                      adjust(i, 0, true);
+                    }
+                  }}
+                >
+                  0
+                </button>
               </div>
             ))}
             <button
@@ -160,8 +191,8 @@ export default function PrayerTracker() {
               Reset all to zero
             </button>
           </section>
-          <form onSubmit={addDuration}>
-            <h2>Add a period</h2>
+          <form onSubmit={applyDuration}>
+            <h2>Adjust by period</h2>
             <label>
               Prayer
               <select name="prayer">
@@ -192,6 +223,14 @@ export default function PrayerTracker() {
             <p>The estimate uses 365 days per year and 30 days per month.</p>
             <button disabled={!ready} type="submit">
               Add to total
+            </button>
+            <button
+              className={styles.overwrite}
+              disabled={!ready}
+              type="submit"
+              value="replace"
+            >
+              Overwrite total
             </button>
           </form>
         </div>

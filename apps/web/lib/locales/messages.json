@@ -1,4 +1,8 @@
 {
+  "Adjust by period": ["Stand nach Zeitraum ändern", "تعديل الرصيد حسب المدة"],
+  "Overwrite total": ["Stand überschreiben", "استبدال الرصيد"],
+  "Overwrite the counts for the selected prayers?": ["Den Stand der ausgewählten Gebete überschreiben?", "هل تريد استبدال أرصدة الصلوات المحددة؟"],
+  "Enter a period to overwrite the count.": ["Gib einen Zeitraum zum Überschreiben des Stands ein.", "أدخل مدة لاستبدال الرصيد."],
   "Tap Enable prayer reminders to renew notifications.": ["Tippe auf Gebetserinnerungen aktivieren, um die Benachrichtigungen zu erneuern.", "اضغط على تفعيل تذكيرات الصلاة لتجديد الإشعارات."],
   "Cancel": ["Abbrechen", "إلغاء"],
   "Enable Friday emails": ["Freitags-E-Mails aktivieren", "تفعيل رسائل الجمعة"],

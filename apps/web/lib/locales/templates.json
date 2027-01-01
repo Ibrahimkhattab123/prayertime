@@ -1,4 +1,6 @@
 {
+  "Reset {0} to zero": ["{0} auf null setzen", "تصفير رصيد {0}"],
+  "Reset {0} to zero?": ["{0} auf null setzen?", "هل تريد تصفير رصيد {0}؟"],
   "Mark {0} as made up": ["{0} als nachgeholt markieren", "قضيت صلاة {0}"],
   "Add one {0} prayer": ["Ein {0}-Gebet hinzufügen", "إضافة صلاة {0}"],
   "{0}° below the horizon": [
